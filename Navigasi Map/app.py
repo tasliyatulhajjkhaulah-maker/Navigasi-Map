@@ -108,7 +108,7 @@ class Jembatan(QObject):
 class JendelaUtama(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Navigasi Multi Tujuan - EC234303")
+        self.setWindowTitle("Navigasi Map")
         self.resize(1250, 780)
         self.setStyleSheet(GAYA)
 
@@ -117,7 +117,8 @@ class JendelaUtama(QMainWindow):
         self.hasil_rute = None            
         self.urutan_belajar = []        
         self.jumlah_belajar = 0            
-        self.jenis_belajar = ""             
+        self.jenis_belajar = ""      
+        self.ruas_belajar = []       
         self.timer_belajar = QTimer(self)
         self.timer_belajar.timeout.connect(self.langkah_penelusuran)
 
@@ -146,13 +147,13 @@ class JendelaUtama(QMainWindow):
         panel = QVBoxLayout(isi)
 
         header = QLabel("<b style='font-size:15pt'>Navigasi Multi Tujuan</b><br>"
-                        "Struktur Data dan Analisa Algoritma (EC234303)")
+                        "Struktur Data dan Analisa Algoritma")
         header.setStyleSheet("background:#1e3a8a; color:white; padding:12px; border-radius:12px;")
         panel.addWidget(header)
 
-        # Kartu 1: titik awal dan tujuan
+
         kartu1, tata1 = self.buat_kartu("1. Pilih titik di peta")
-        tata1.addWidget(self.buat_teks("Klik marker pertama = titik awal, marker lain = tujuan. "
+        tata1.addWidget(self.buat_teks("Klik marker pertama = titik awal\nKlik marker lain = tujuan.\n"
                                        "Klik tombol di daftar bawah untuk menghapus."))
         self.label_pesan = self.buat_teks("", "#dc2626")
         tata1.addWidget(self.label_pesan)
@@ -160,10 +161,10 @@ class JendelaUtama(QMainWindow):
         tata1.addLayout(self.kotak_daftar)
         panel.addWidget(kartu1)
 
-        # Kartu 2: pilihan mode + tombol
+
         kartu2, tata2 = self.buat_kartu("2. Pilih cara menjalankan rute")
-        self.radio_urutan = QRadioButton("Sesuai Urutan (sesuai urutan klik)")
-        self.radio_greedy = QRadioButton("Otomatis (Greedy: selalu ke yang terdekat)")
+        self.radio_urutan = QRadioButton("Sesuai Urutan Klik")
+        self.radio_greedy = QRadioButton("Greedy: ke yang terdekat")
         self.radio_urutan.setChecked(True)
         tata2.addWidget(self.radio_urutan)
         tata2.addWidget(self.radio_greedy)
@@ -178,7 +179,6 @@ class JendelaUtama(QMainWindow):
         tata2.addLayout(baris)
         panel.addWidget(kartu2)
 
-        # Kartu 3: hasil (disembunyikan sampai rute dihitung)
         self.kartu_hasil, tata3 = self.buat_kartu("3. Hasil rute")
         self.label_hasil = QLabel()
         self.label_hasil.setWordWrap(True)
@@ -186,12 +186,12 @@ class JendelaUtama(QMainWindow):
         self.kartu_hasil.hide()
         panel.addWidget(self.kartu_hasil)
 
-        # Kartu 4: mode belajar
-        kartu4, tata4 = self.buat_kartu("Mode Belajar: BFS & DFS")
+
+        kartu4, tata4 = self.buat_kartu("Penelusuran Graph")
         baris2 = QHBoxLayout()
-        tombol_bfs = QPushButton("Jalankan BFS")
+        tombol_bfs = QPushButton("B F S")
         tombol_bfs.clicked.connect(lambda: self.jalankan_penelusuran("BFS"))
-        tombol_dfs = QPushButton("Jalankan DFS")
+        tombol_dfs = QPushButton("D F S")
         tombol_dfs.clicked.connect(lambda: self.jalankan_penelusuran("DFS"))
         baris2.addWidget(tombol_bfs)
         baris2.addWidget(tombol_dfs)
@@ -201,7 +201,6 @@ class JendelaUtama(QMainWindow):
         panel.addWidget(kartu4)
         panel.addStretch()
 
-        # Panel kiri (bisa di-scroll) + peta di kanan
         gulir = QScrollArea()
         gulir.setWidget(isi)
         gulir.setWidgetResizable(True)
@@ -331,7 +330,6 @@ class JendelaUtama(QMainWindow):
         self.label_pesan.setText("")
         self.batalkan_penelusuran()
 
-        # Hitung kedua mode: satu untuk ditampilkan, satu untuk perbandingan
         hasil_urutan = rute_sesuai_urutan(graph, self.titik_awal, self.daftar_tujuan)
         hasil_greedy = rute_greedy(graph, self.titik_awal, self.daftar_tujuan)
         if self.radio_urutan.isChecked():
@@ -352,13 +350,11 @@ class JendelaUtama(QMainWindow):
         self.kirim_marker()
 
     def tampilkan_hasil(self, hasil_lain, nama_lain):
-        # Urutan kunjungan, mis. "S Graha → 1 Kantin → 2 Lapangan"
         bagian = []
         for i, id_lokasi in enumerate(self.hasil_rute["urutan"]):
             bagian.append(("S" if i == 0 else str(i)) + " " + nama(id_lokasi))
         html = "<b>" + " → ".join(bagian) + "</b><br><br>"
 
-        # Jarak tiap ruas, dengan warna yang sama seperti garis di peta
         for i, ruas in enumerate(self.hasil_rute["ruas"]):
             warna = warna_ruas[i % len(warna_ruas)]
             dilewati = [nama(n) for n in ruas["jalur"][1:-1]]
@@ -368,7 +364,6 @@ class JendelaUtama(QMainWindow):
 
         html += f"<br><b style='font-size:14pt'>Total: {format_jarak(self.hasil_rute['total'])}</b><br>"
 
-        # Satu kalimat perbandingan dengan mode lain
         selisih = self.hasil_rute["total"] - hasil_lain["total"]
         if abs(selisih) < 1:
             html += f"Mode {nama_lain} menghasilkan total yang sama."
@@ -385,30 +380,87 @@ class JendelaUtama(QMainWindow):
         if self.titik_awal is None:
             self.label_pesan.setText("Pilih titik awal dulu.")
             return
+
         self.label_pesan.setText("")
         self.batalkan_penelusuran()
+
         self.jenis_belajar = jenis
+
         if jenis == "BFS":
             self.urutan_belajar = bfs(graph, self.titik_awal)
         else:
             self.urutan_belajar = dfs(graph, self.titik_awal)
-        self.timer_belajar.start(1500)                     # satu marker menyala tiap 1,5 detik
+
+        if len(self.urutan_belajar) > 1:
+
+            hasil_belajar = rute_sesuai_urutan(
+                graph,
+                self.titik_awal,
+                self.urutan_belajar[1:]
+            )
+
+            self.ruas_belajar = hasil_belajar["ruas"]
+
+        self.kirim_js("hapusRute")
+
+        self.timer_belajar.start(1500)             # satu marker menyala tiap 1,5 detik
 
     def langkah_penelusuran(self):
+
         if self.jumlah_belajar >= len(self.urutan_belajar):
             self.timer_belajar.stop()
             return
+
         self.jumlah_belajar += 1
-        nama_nama = [nama(n) for n in self.urutan_belajar[:self.jumlah_belajar]]
-        self.label_belajar.setText(self.jenis_belajar + ": " + " → ".join(nama_nama))
+
+        # Menampilkan urutan node yang sudah dikunjungi
+        nama_nama = [
+            nama(n)
+            for n in self.urutan_belajar[:self.jumlah_belajar]
+        ]
+
+        self.label_belajar.setText(
+            self.jenis_belajar + ": " + " → ".join(nama_nama)
+        )
+
+        # Memperbarui marker
         self.kirim_marker()
+
+        # Mengambil ruas yang sudah sampai tahap kunjungan
+        ruas_terlihat = self.ruas_belajar[
+            :max(0, self.jumlah_belajar - 1)
+        ]
+
+        # Menyiapkan koordinat untuk digambar pada peta
+        ruas_untuk_peta = []
+
+        for i, ruas in enumerate(ruas_terlihat):
+
+            titik = []
+
+            for id_lokasi in ruas["jalur"]:
+
+                titik.append([
+                    lokasi_per_id[id_lokasi]["lat"],
+                    lokasi_per_id[id_lokasi]["lng"]
+                ])
+
+            ruas_untuk_peta.append({
+                "titik": titik,
+                "warna": warna_ruas[i % len(warna_ruas)]
+            })
+
+        # Menggambar garis rute
+        self.kirim_js("gambarRute", ruas_untuk_peta)
 
     def batalkan_penelusuran(self):
         self.timer_belajar.stop()
+
         self.urutan_belajar = []
         self.jumlah_belajar = 0
-        self.label_belajar.setText("")
+        self.ruas_belajar = []
 
+        self.label_belajar.setText("")
 
 if __name__ == "__main__":
     aplikasi = QApplication(sys.argv)

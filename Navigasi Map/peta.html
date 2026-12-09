@@ -56,7 +56,6 @@ function buatIkon(kelas, teks) {
   });
 }
 
-// Dipanggil sekali: gambar semua jalan (abu-abu putus-putus) dan semua marker
 function gambarDasar(data) {
   var lokasiPerId = {};
   data.lokasi.forEach(function (l) { lokasiPerId[l.id] = l; });
@@ -74,28 +73,62 @@ function gambarDasar(data) {
   });
 }
 
-// status = { id: {kelas: "awal"|"tujuan"|"belajar"|"biasa", teks: "..."} }
 function perbaruiMarker(status) {
   for (var id in daftarMarker) {
     daftarMarker[id].setIcon(buatIkon(status[id].kelas, status[id].teks));
   }
 }
 
-// ruas = [ {titik: [[lat,lng],...], warna: "#..."} ]
+
 function gambarRute(ruas) {
   lapisRute.clearLayers();
+
+  // Jika tidak ada ruas, jangan menjalankan fitBounds
+  if (!ruas || ruas.length === 0) {
+    return;
+  }
+
   var semuaTitik = [];
-  // ruas awal lebih tebal; ruas berikutnya (lebih tipis) digambar di atasnya
-  function tebal(i) { return 5 + (ruas.length - 1 - i) * 3; }
-  ruas.forEach(function (r, i) {      // garis putih SEMUA dulu sebagai alas
-    L.polyline(r.titik, { color: "#fff", weight: tebal(i) + 4, opacity: 1 }).addTo(lapisRute);
+
+  function tebal(i) {
+    return 5 + (ruas.length - 1 - i) * 3;
+  }
+
+  // Gambar garis putih sebagai alas
+  ruas.forEach(function (r, i) {
+    if (!r.titik || r.titik.length < 2) {
+      return;
+    }
+
+    L.polyline(r.titik, {
+      color: "#fff",
+      weight: tebal(i) + 4,
+      opacity: 1
+    }).addTo(lapisRute);
+
     semuaTitik = semuaTitik.concat(r.titik);
   });
-  ruas.forEach(function (r, i) {      // baru garis berwarna
-    L.polyline(r.titik, { color: r.warna, weight: tebal(i), opacity: 0.95 }).addTo(lapisRute);
+
+  // Gambar garis berwarna
+  ruas.forEach(function (r, i) {
+    if (!r.titik || r.titik.length < 2) {
+      return;
+    }
+
+    L.polyline(r.titik, {
+      color: r.warna,
+      weight: tebal(i),
+      opacity: 0.95
+    }).addTo(lapisRute);
   });
-  peta.fitBounds(semuaTitik, { padding: [50, 50] });   // zoom ke seluruh rute
+
+  if (semuaTitik.length > 0) {
+    peta.fitBounds(semuaTitik, {
+      padding: [50, 50]
+    });
+  }
 }
+
 
 function hapusRute() { lapisRute.clearLayers(); }
 function kembaliKeAwal() { peta.setView([-7.2820, 112.7945], 16); }

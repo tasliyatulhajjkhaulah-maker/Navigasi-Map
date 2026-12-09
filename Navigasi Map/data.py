@@ -28,6 +28,7 @@ daftar_jalan = [
     ("graha", "teksipil"),
     ("perpus", "tekpal"),
     ("tekpal", "tekkimia"),
+    ("robotika", "tekinfo"),
     ("tekinfo", "bundaran"),
     ("tekinfo", "tektro"),
     ("tektro", "asrama"),
@@ -44,6 +45,5 @@ daftar_jalan = [
     ("kantin", "tekkimia"),
     ("tekkimia", "tekmes"),
     ("masjid", "asrama"),
-    ("robotika", "tekinfo"),
     ("teksipil", "tamanalumni"),
 ]
