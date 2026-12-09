@@ -2,7 +2,7 @@
             self.label_pesan.setText("Ada tujuan yang tidak bisa dicapai dari titik awal.")
             return
 
-# roject EAS II   
+# Project EAS II   
 Membuat Aplikasi desktop Navigasi Map sederhana seperti Gojek atau Grab
 1. Titik pertama yang dipilih otomatis seb gai starting point, titik yang dipilih selanjutnya maka akan menjadi tujuan. 
 2. Rute ke tujuan dapat dipilih dengan metode sesuai urutan atau metode greedy
