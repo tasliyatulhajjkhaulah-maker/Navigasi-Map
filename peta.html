@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  html, body, #peta { height: 100%; margin: 0; }
+  .marker { border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.5); color: #fff;
+            font: 700 13px Arial, sans-serif; display: flex; align-items: center; justify-content: center; }
+  .marker.biasa { width: 14px; height: 14px; border-width: 2px; background: #2563eb; }
+  .marker.awal { width: 30px; height: 30px; background: #16a34a; }
+  .marker.tujuan { width: 30px; height: 30px; background: #f97316; }
+  .marker.belajar { width: 30px; height: 30px; background: #7c3aed; }
+</style>
+</head>
+<body>
+<div id="peta"></div>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+<script>
+// File ini HANYA menggambar peta. Semua perhitungan (algoritma) ada di Python.
+// Python memanggil fungsi di bawah lewat runJavaScript; klik marker dikirim balik ke Python lewat "jembatan".
+
+var jembatan = null;
+new QWebChannel(qt.webChannelTransport, function (kanal) {
+  jembatan = kanal.objects.jembatan;
+});
+
+var peta = L.map("peta").setView([-7.2820, 112.7945], 16);
+
+// Peta utama OpenStreetMap; jika gagal dimuat, pindah ke tile CARTO (data OpenStreetMap juga)
+var lapisOsm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  { maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" }).addTo(peta);
+var sudahPindah = false;
+lapisOsm.on("tileerror", function () {
+  if (sudahPindah) return;
+  sudahPindah = true;
+  peta.removeLayer(lapisOsm);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
+    { maxZoom: 19, subdomains: "abcd", attribution: "&copy; OpenStreetMap contributors &copy; CARTO" }).addTo(peta);
+});
+
+var lapisRute = L.layerGroup().addTo(peta);
+var daftarMarker = {};
+
+peta.on("click", function () {
+  if (jembatan) jembatan.petaDiklik();
+});
+
+function buatIkon(kelas, teks) {
+  var ukuran = (kelas === "biasa") ? 14 : 30;
+  return L.divIcon({
+    className: "",
+    html: '<div class="marker ' + kelas + '">' + teks + "</div>",
+    iconSize: [ukuran, ukuran],
+    iconAnchor: [ukuran / 2, ukuran / 2]
+  });
+}
+
+// Dipanggil sekali: gambar semua jalan (abu-abu putus-putus) dan semua marker
+function gambarDasar(data) {
+  var lokasiPerId = {};
+  data.lokasi.forEach(function (l) { lokasiPerId[l.id] = l; });
+
+  data.jalan.forEach(function (j) {
+    var a = lokasiPerId[j[0]], b = lokasiPerId[j[1]];
+    L.polyline([[a.lat, a.lng], [b.lat, b.lng]], { color: "#94a3b8", weight: 3, dashArray: "6 6" }).addTo(peta);
+  });
+
+  data.lokasi.forEach(function (l) {
+    var marker = L.marker([l.lat, l.lng], { icon: buatIkon("biasa", "") }).addTo(peta);
+    marker.bindTooltip(l.nama);
+    marker.on("click", function () { if (jembatan) jembatan.markerDiklik(l.id); });
+    daftarMarker[l.id] = marker;
+  });
+}
+
+// status = { id: {kelas: "awal"|"tujuan"|"belajar"|"biasa", teks: "..."} }
+function perbaruiMarker(status) {
+  for (var id in daftarMarker) {
+    daftarMarker[id].setIcon(buatIkon(status[id].kelas, status[id].teks));
+  }
+}
+
+// ruas = [ {titik: [[lat,lng],...], warna: "#..."} ]
+function gambarRute(ruas) {
+  lapisRute.clearLayers();
+  var semuaTitik = [];
+  // ruas awal lebih tebal; ruas berikutnya (lebih tipis) digambar di atasnya
+  function tebal(i) { return 5 + (ruas.length - 1 - i) * 3; }
+  ruas.forEach(function (r, i) {      // garis putih SEMUA dulu sebagai alas
+    L.polyline(r.titik, { color: "#fff", weight: tebal(i) + 4, opacity: 1 }).addTo(lapisRute);
+    semuaTitik = semuaTitik.concat(r.titik);
+  });
+  ruas.forEach(function (r, i) {      // baru garis berwarna
+    L.polyline(r.titik, { color: r.warna, weight: tebal(i), opacity: 0.95 }).addTo(lapisRute);
+  });
+  peta.fitBounds(semuaTitik, { padding: [50, 50] });   // zoom ke seluruh rute
+}
+
+function hapusRute() { lapisRute.clearLayers(); }
+function kembaliKeAwal() { peta.setView([-7.2820, 112.7945], 16); }
+</script>
+</body>
+</html>
