@@ -20,10 +20,10 @@ Membuat Aplikasi desktop Navigasi Map sederhana seperti Gojek atau Grab
   - Dijkstra = Menentukan rute terdea=kat berdasarkan total bobot paling sedikit
 - Menggunaka koordinat geografis untuk menghitung jarak antartitik lokasi
 
-Python 
+Python   
 PySide6 : Framework untuk aplikasi desktop
 OpenStreetMap : Sumber data peta digital
 HTML : Mendukung tampilan peta
 
-## Simualasi 
+## Simulasi 
 https://github.com/tasliyatulhajjkhaulah-maker/Navigasi-Map/issues/1#issue-6902988759
