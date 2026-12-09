@@ -18,8 +18,6 @@
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="qrc:///qtwebchannel/qwebchannel.js"></script>
 <script>
-// File ini HANYA menggambar peta. Semua perhitungan (algoritma) ada di Python.
-// Python memanggil fungsi di bawah lewat runJavaScript; klik marker dikirim balik ke Python lewat "jembatan".
 
 var jembatan = null;
 new QWebChannel(qt.webChannelTransport, function (kanal) {
@@ -28,10 +26,11 @@ new QWebChannel(qt.webChannelTransport, function (kanal) {
 
 var peta = L.map("peta").setView([-7.2820, 112.7945], 16);
 
-// Peta utama OpenStreetMap; jika gagal dimuat, pindah ke tile CARTO (data OpenStreetMap juga)
+// Peta utama OpenStreetMap
 var lapisOsm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
   { maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" }).addTo(peta);
 var sudahPindah = false;
+
 lapisOsm.on("tileerror", function () {
   if (sudahPindah) return;
   sudahPindah = true;

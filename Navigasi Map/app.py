@@ -1,6 +1,4 @@
-# APP.PY: aplikasi desktop (PySide6).
-# Peta ditampilkan lewat QWebEngineView (Leaflet + OpenStreetMap di peta.html),
-# sedangkan SEMUA perhitungan rute dilakukan di Python (algoritma.py).
+
 import os
 import sys
 import json
@@ -14,7 +12,7 @@ from PySide6.QtWebEngineCore import QWebEngineUrlRequestInterceptor, QWebEngineS
 from PySide6.QtWebChannel import QWebChannel
 
 from data import daftar_lokasi, daftar_jalan
-from algoritma import buat_graph, bfs, dfs, semua_terhubung, rute_sesuai_urutan, rute_greedy
+from algoritma import buat_graph, bfs, dfs, rute_sesuai_urutan, rute_greedy
 
 graph = buat_graph(daftar_lokasi, daftar_jalan)
 lokasi_per_id = {}                         # supaya mencari lokasi dari id cepat
@@ -335,9 +333,8 @@ class JendelaUtama(QMainWindow):
         if self.titik_awal is None or len(self.daftar_tujuan) == 0:
             self.label_pesan.setText("Pilih titik awal dan minimal satu tujuan dulu.")
             return
-        if not semua_terhubung(graph, self.titik_awal, self.daftar_tujuan):
-            self.label_pesan.setText("Ada tujuan yang tidak bisa dicapai dari titik awal.")
-            return
+       
+        
         self.label_pesan.setText("")
         self.batalkan_penelusuran()
 

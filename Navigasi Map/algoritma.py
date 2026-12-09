@@ -1,15 +1,18 @@
 
 import math
 
+def hitung_jarak_meter(lat1, lng1, lat2, lng2):
+    selisih_lat = math.radians(lat2 - lat1)
+    selisih_lng = math.radians(lng2 - lng1)
+    a = (math.sin(selisih_lat / 2) ** 2 +
+         math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) * math.sin(selisih_lng / 2) ** 2)
+    return 6371000 * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))   
 
-
-# 2. ADJACENCY LIST: tiap lokasi menyimpan daftar tetangganya.
-# Contoh: { "perpus": [{"ke": "rektorat", "jarak": 250}, ...] }
 def buat_graph(daftar_lokasi, daftar_jalan):
     graph = {}
     lokasi_per_id = {}
     for lokasi in daftar_lokasi:
-        graph[lokasi["id"]] = []              # awalnya belum punya tetangga
+        graph[lokasi["id"]] = []              
         lokasi_per_id[lokasi["id"]] = lokasi
 
     for id_a, id_b in daftar_jalan:
@@ -17,62 +20,43 @@ def buat_graph(daftar_lokasi, daftar_jalan):
         b = lokasi_per_id[id_b]
         jarak = hitung_jarak_meter(a["lat"], a["lng"], b["lat"], b["lng"])
         graph[id_a].append({"ke": id_b, "jarak": jarak})
-        graph[id_b].append({"ke": id_a, "jarak": jarak})   # jalan dua arah
+        graph[id_b].append({"ke": id_a, "jarak": jarak})  
     return graph
 
 
-# 1. HAVERSINE: jarak dua koordinat di permukaan bumi (meter).
-def hitung_jarak_meter(lat1, lng1, lat2, lng2):
-    selisih_lat = math.radians(lat2 - lat1)
-    selisih_lng = math.radians(lng2 - lng1)
-    a = (math.sin(selisih_lat / 2) ** 2 +
-         math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) * math.sin(selisih_lng / 2) ** 2)
-    return 6371000 * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))   # 6371000 = radius bumi (m)
 
-# 3. BFS memakai QUEUE: yang masuk lebih dulu, keluar lebih dulu.
-# Akibatnya penelusuran melebar per lapisan (tetangga dekat dulu).
 def bfs(graph, asal):
     urutan = []
     antrian = [asal]
+
     while len(antrian) > 0:
-        node = antrian.pop(0)                          # ambil dari depan antrian
+        node = antrian.pop(0)                         
         urutan.append(node)
+
         for tetangga in graph[node]:
             sudah_dilihat = tetangga["ke"] in urutan or tetangga["ke"] in antrian
             if not sudah_dilihat:
-                antrian.append(tetangga["ke"])         # masuk di belakang antrian
-    return urutan
+                antrian.append(tetangga["ke"])  
+    return urutan     
 
 
-# 4. DFS memakai REKURSI: masuk sedalam mungkin dulu, baru mundur.
-# "urutan" ikut dikirim ke pemanggilan berikutnya, jadi semua pemanggilan memakai daftar yang sama.
 def dfs(graph, asal, urutan=None):
     if urutan is None:
         urutan = []
+        
     urutan.append(asal)
     for tetangga in graph[asal]:
         if tetangga["ke"] not in urutan:
-            dfs(graph, tetangga["ke"], urutan)         # masuk lebih dalam
+            dfs(graph, tetangga["ke"], urutan)        
     return urutan
 
-
-# 5. Cek semua tujuan bisa dicapai dari titik awal (memakai BFS).
-def semua_terhubung(graph, titik_awal, daftar_tujuan):
-    terjangkau = bfs(graph, titik_awal)
-    for tujuan in daftar_tujuan:
-        if tujuan not in terjangkau:
-            return False
-    return True
-
-
-# 6. DIJKSTRA: mencari jalur terpendek lewat jalan.
-# Ide: terus proses node dengan jarak terkecil yang belum selesai, lalu perbarui jarak tetangganya.
 def dijkstra(graph, asal, tujuan):
-    jarak = {}              # jarak terbaik sementara dari asal ke tiap node
-    sebelumnya = {}         # catatan: untuk sampai ke node ini, lewat node mana
+    jarak = {}            
+    sebelumnya = {}        
     selesai = []
+
     for node in graph:
-        jarak[node] = math.inf                         # awalnya dianggap tak terjangkau
+        jarak[node] = math.inf
     jarak[asal] = 0
 
     while True:
@@ -83,7 +67,7 @@ def dijkstra(graph, asal, tujuan):
                 if sekarang is None or jarak[node] < jarak[sekarang]:
                     sekarang = node
 
-        if sekarang is None or sekarang == tujuan:     # sudah habis, atau tujuan sudah pasti terpendek
+        if sekarang is None or sekarang == tujuan:     
             break
         selesai.append(sekarang)
 
@@ -98,17 +82,15 @@ def dijkstra(graph, asal, tujuan):
         return {"jarak": math.inf, "jalur": []}
 
     # Susun jalur dari tujuan mundur ke asal memakai catatan "sebelumnya".
-    # insert(0, ...) memasukkan di depan, jadi hasilnya sudah urut dari asal.
     jalur = []
     node = tujuan
     while node is not None:
         jalur.insert(0, node)
-        node = sebelumnya.get(node)                    # asal tidak punya catatan -> None -> berhenti
+        node = sebelumnya.get(node)                   
     return {"jarak": jarak[tujuan], "jalur": jalur}
 
 
-# Fungsi bantu: jika urutan kunjungan sudah ditentukan, hitung jalur tiap ruas dengan Dijkstra.
-# Dipakai oleh kedua mode supaya tidak menulis kode yang sama dua kali.
+# jika urutan kunjungan sudah ditentukan, hitung jalur tiap ruas dengan Dijkstra.
 def susun_hasil(graph, titik_awal, urutan_tujuan):
     urutan = [titik_awal] + urutan_tujuan
     ruas = []
