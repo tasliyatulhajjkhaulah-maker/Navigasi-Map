@@ -1,6 +1,4 @@
-        if not semua_terhubung(graph, self.titik_awal, self.daftar_tujuan):
-            self.label_pesan.setText("Ada tujuan yang tidak bisa dicapai dari titik awal.")
-            return
+
 
 # Project EAS II   
 Membuat Aplikasi desktop Navigasi Map sederhana seperti Gojek atau Grab
