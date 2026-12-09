@@ -1,15 +1,6 @@
-# SEMUA ALGORITMA ada di file ini. Tidak ada kode tampilan di sini.
+
 import math
 
-
-# 1. HAVERSINE: jarak dua koordinat di permukaan bumi (meter).
-# Dipakai karena bumi bulat, jadi Pythagoras biasa kurang akurat.
-def hitung_jarak_meter(lat1, lng1, lat2, lng2):
-    selisih_lat = math.radians(lat2 - lat1)
-    selisih_lng = math.radians(lng2 - lng1)
-    a = (math.sin(selisih_lat / 2) ** 2 +
-         math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) * math.sin(selisih_lng / 2) ** 2)
-    return 6371000 * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))   # 6371000 = radius bumi (m)
 
 
 # 2. ADJACENCY LIST: tiap lokasi menyimpan daftar tetangganya.
@@ -29,6 +20,14 @@ def buat_graph(daftar_lokasi, daftar_jalan):
         graph[id_b].append({"ke": id_a, "jarak": jarak})   # jalan dua arah
     return graph
 
+
+# 1. HAVERSINE: jarak dua koordinat di permukaan bumi (meter).
+def hitung_jarak_meter(lat1, lng1, lat2, lng2):
+    selisih_lat = math.radians(lat2 - lat1)
+    selisih_lng = math.radians(lng2 - lng1)
+    a = (math.sin(selisih_lat / 2) ** 2 +
+         math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) * math.sin(selisih_lng / 2) ** 2)
+    return 6371000 * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))   # 6371000 = radius bumi (m)
 
 # 3. BFS memakai QUEUE: yang masuk lebih dulu, keluar lebih dulu.
 # Akibatnya penelusuran melebar per lapisan (tetangga dekat dulu).
