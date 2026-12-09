@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>MultiRoute Map</title>
+
+    <link rel="stylesheet" href="./leaflet/leaflet.css">
+
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+
+        #status {
+            position: absolute;
+            top: 10px;
+            left: 50px;
+            z-index: 1000;
+            background: white;
+            padding: 8px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="status">Memeriksa Leaflet...</div>
+    <div id="map"></div>
+
+    <script
+    src="./leaflet/leaflet-global.js"
+    onerror="document.getElementById('status').innerText =
+    'GAGAL: leaflet.js tidak ditemukan';">
+</script>
+<script>
+    const status = document.getElementById("status");
+
+    try {
+        if (typeof L === "undefined") {
+            throw new Error("Objek L tidak ditemukan");
+        }
+
+        if (typeof L.LeafletMap !== "function") {
+            throw new Error("LeafletMap tidak tersedia");
+        }
+
+        // Membuat peta
+        const map = new L.LeafletMap("map").setView(
+            [-7.282, 112.795],
+            13
+        );
+
+        // Memuat peta OpenStreetMap
+        const tiles = new L.TileLayer(
+            "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {
+                maxZoom: 19,
+                attribution: "&copy; OpenStreetMap contributors"
+            }
+        );
+
+        tiles.addTo(map);
+
+        // Menyimpan marker yang sudah dibuat
+        const locationMarkers = [];
+
+        // Fungsi untuk menambahkan marker ke peta
+        window.addLocationMarker = function(latitude, longitude, label) {
+
+            const marker = new L.Marker([
+                latitude,
+                longitude
+            ]);
+
+            marker.addTo(map);
+
+            // Menampilkan nama lokasi ketika marker diklik
+            if (typeof marker.bindPopup === "function") {
+                marker.bindPopup(label);
+            }
+
+            locationMarkers.push(marker);
+
+            // Memindahkan tampilan peta ke lokasi
+            map.setView(
+                [latitude, longitude],
+                15
+            );
+        };
+
+        // Menghapus semua marker sebelumnya
+        window.clearLocationMarkers = function() {
+
+            locationMarkers.forEach(function(marker) {
+                if (typeof marker.remove === "function") {
+                    marker.remove();
+                } else {
+                    map.removeLayer(marker);
+                }
+            });
+
+            locationMarkers.length = 0;
+        };
+
+        status.innerText = "Objek peta berhasil dibuat";
+
+    } catch (error) {
+        status.innerText = "ERROR: " + error.message;
+        console.error(error);
+    }
+</script>
+
+</body>
+</html>

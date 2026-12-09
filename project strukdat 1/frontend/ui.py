@@ -459,7 +459,7 @@ def aksi_binary(s, v):
  
 def _menu_m1(jenis, nama):
     ind = [("Indeks pesanan (0 = pertama)", "", "mulai dari 0 sampai panjang-1", None)]
-    nm = [("Nama pelanggan", "Pelanggan Baru", "nama untuk pesanan yang akan dibuat", None)]
+    nm = [("Nama pelanggan", "", "nama untuk pesanan yang akan dibuat", None)]
     p = jenis + "_"
     tipe = (("REGULER", "masuk barisan paling belakang"),
             ("PRIORITAS", "menyerobot ke tengah barisan"),
@@ -495,7 +495,7 @@ def daftar_menu():
              "Aksi baru apa pun mengosongkan tumpukan ini.", "REDO", [], aksi_redo),
         Menu("QUEUE - ENQUEUE", "queue_enqueue", "Queue: pesanan baru masuk ke belakang",
              "Menambah pesanan di ujung belakang kedua antrean sekaligus, yang naif maupun yang circular.",
-             "ENQUEUE", [("Nama pelanggan", "Pelanggan Baru", "untuk pesanan yang akan dibuat", None)],
+             "ENQUEUE", [("Nama pelanggan", "", "untuk pesanan yang akan dibuat", None)],
              aksi_enqueue),
         Menu("QUEUE - DEQUEUE NAIF", "queue_dequeue_naive", "Queue naif: ambil dari depan dengan menggeser isi",
              "Mengambil indeks 0 lalu menggeser seluruh sisa isi satu petak ke kiri. Biayanya O(n) setiap dequeue.",
@@ -511,21 +511,21 @@ def daftar_menu():
         Menu("SORT - INSERTION SORT", "insertion_sort", "Sort: insertion sort, O(n²)",
              "Setiap elemen digeser mundur sampai menemukan tempatnya. Sederhana, tetapi kerjanya tumbuh kuadratik.",
              "URUTKAN",
-             [("Jumlah baris diurutkan", "1000",
+             [("Jumlah baris diurutkan", "",
                "diambil dari awal data; coba 1.000 lalu 2.000 lalu 4.000 (maks %s)" % angka(m3.BATAS_INSERTION), None),
               ("Diurutkan menurut", "harga", "oid (teks), harga (angka), selesai (waktu selesai)", list(m3.NAMA_KUNCI))],
              lambda s, v: aksi_sort(s, v, "insertion")),
         Menu("SORT - MERGE SORT", "merge_sort", "Sort: merge sort, O(n log n)",
              "Larik dibelah terus-menerus, lalu potongan yang sudah terurut disatukan kembali.", "URUTKAN",
-             [("Jumlah baris diurutkan", "4000", "diambil dari awal data; boleh sampai seluruh data", None),
+             [("Jumlah baris diurutkan", "", "diambil dari awal data; boleh sampai seluruh data", None),
               ("Diurutkan menurut", "oid", "oid (teks), harga (angka), selesai (waktu selesai)", list(m3.NAMA_KUNCI))],
              lambda s, v: aksi_sort(s, v, "merge")),
         Menu("SEARCH - LINEAR SEARCH", "linear_search", "Search: linear search, O(n)",
              "Memeriksa pesanan satu per satu dari depan. Tidak menuntut data terurut.", "CARI",
-             [("Nomor pesanan (oid)", "O-137442", "format O-000001 sampai O-200000", None)], aksi_linear),
+             [("Nomor pesanan (oid)", "O-000001", "format O-000001 sampai O-200000", None)], aksi_linear),
         Menu("SEARCH - BINARY SEARCH", "binary_search", "Search: binary search, O(log n)",
              "Membuang separuh sisa daftar pada setiap perbandingan. Menuntut daftar yang sudah terurut menurut oid.",
-             "CARI", [("Nomor pesanan (oid)", "O-137442", "format O-000001 sampai O-200000", None)], aksi_binary),
+             "CARI", [("Nomor pesanan (oid)", "O-000001", "format O-000001 sampai O-200000", None)], aksi_binary),
     ]
     return [
         ("DATA", [Menu("Load", "load", "Muat data", "Membaca data/pesanan.csv ke Array, Linked list, dan antrean.",
@@ -566,7 +566,7 @@ class App(tk.Tk):
             st.theme_use("clam")
         except tk.TclError:
             pass
-        st.configure("Menu.TButton", anchor="w", padding=(6, 3), relief="flat", background="#f4f6fa")
+        st.configure("Menu.TButton", anchor="w", padding=(6, 3), relief="flat", background="#f4f6f4")
         st.map("Menu.TButton", background=[("active", "#e3eaf6")])
         st.configure("Aktif.Menu.TButton", anchor="w", padding=(6, 3), background="#cfdcf2",
                      font=("TkDefaultFont", 9, "bold"))

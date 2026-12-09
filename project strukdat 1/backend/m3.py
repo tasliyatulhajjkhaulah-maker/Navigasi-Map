@@ -1,7 +1,7 @@
 
 from .m1 import I_OID, I_HARGA, I_T_SELESAI
  
-BATAS_INSERTION = 20000    
+BATAS_INSERTION = 200000    
 BELUM_SELESAI = 10 ** 12      
  
 class Sorting:
