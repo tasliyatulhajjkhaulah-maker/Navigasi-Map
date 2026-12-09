@@ -60,7 +60,6 @@ def dijkstra(graph, asal, tujuan):
     jarak[asal] = 0
 
     while True:
-        # Cari node belum selesai yang jaraknya paling kecil
         sekarang = None
         for node in graph:
             if node not in selesai and jarak[node] < math.inf:
@@ -71,7 +70,6 @@ def dijkstra(graph, asal, tujuan):
             break
         selesai.append(sekarang)
 
-        # Cek: apakah lewat node ini ke tetangga lebih pendek dari yang tercatat?
         for tetangga in graph[sekarang]:
             jarak_baru = jarak[sekarang] + tetangga["jarak"]
             if jarak_baru < jarak[tetangga["ke"]]:
@@ -81,7 +79,6 @@ def dijkstra(graph, asal, tujuan):
     if jarak[tujuan] == math.inf:
         return {"jarak": math.inf, "jalur": []}
 
-    # Susun jalur dari tujuan mundur ke asal memakai catatan "sebelumnya".
     jalur = []
     node = tujuan
     while node is not None:
@@ -90,7 +87,6 @@ def dijkstra(graph, asal, tujuan):
     return {"jarak": jarak[tujuan], "jalur": jalur}
 
 
-# jika urutan kunjungan sudah ditentukan, hitung jalur tiap ruas dengan Dijkstra.
 def susun_hasil(graph, titik_awal, urutan_tujuan):
     urutan = [titik_awal] + urutan_tujuan
     ruas = []
@@ -103,16 +99,12 @@ def susun_hasil(graph, titik_awal, urutan_tujuan):
     return {"urutan": urutan, "ruas": ruas, "total": total}
 
 
-# 7. RUTE SESUAI URUTAN: urutan kunjungan = urutan input.
 def rute_sesuai_urutan(graph, titik_awal, daftar_tujuan):
     return susun_hasil(graph, titik_awal, daftar_tujuan)
 
 
-# 8. RUTE GREEDY (nearest neighbor): urutan input diabaikan.
-# Dari posisi sekarang selalu pilih tujuan yang PALING DEKAT LEWAT JALAN (jarak Dijkstra,
-# bukan garis lurus). Cepat, tetapi belum tentu total terpendek.
 def rute_greedy(graph, titik_awal, daftar_tujuan):
-    sisa = list(daftar_tujuan)          # salin supaya daftar asli tidak berubah
+    sisa = list(daftar_tujuan)         
     urutan_tujuan = []
     posisi = titik_awal
 
@@ -126,6 +118,6 @@ def rute_greedy(graph, titik_awal, daftar_tujuan):
                 jarak_terdekat = jarak
         urutan_tujuan.append(terdekat)
         sisa.remove(terdekat)
-        posisi = terdekat               # pencarian berikutnya mulai dari sini
-
+        posisi = terdekat             
+        
     return susun_hasil(graph, titik_awal, urutan_tujuan)

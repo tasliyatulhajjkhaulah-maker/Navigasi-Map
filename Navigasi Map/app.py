@@ -15,7 +15,7 @@ from data import daftar_lokasi, daftar_jalan
 from algoritma import buat_graph, bfs, dfs, rute_sesuai_urutan, rute_greedy
 
 graph = buat_graph(daftar_lokasi, daftar_jalan)
-lokasi_per_id = {}                         # supaya mencari lokasi dari id cepat
+lokasi_per_id = {}                       
 for lokasi in daftar_lokasi:
     lokasi_per_id[lokasi["id"]] = lokasi
 
@@ -86,15 +86,12 @@ def format_jarak(meter):
 
 
 class PenyisipReferer(QWebEngineUrlRequestInterceptor):
-    # Server OpenStreetMap menolak permintaan tile tanpa Referer.
-    # Halaman lokal tidak punya, jadi ditambahkan di sini supaya peta tetap muncul.
     def interceptRequest(self, info):
         if info.requestUrl().host().endswith("tile.openstreetmap.org"):
             info.setHttpHeader(b"Referer", b"https://navigasi-multi-tujuan.local/")
 
 
 class Jembatan(QObject):
-    # Penghubung JavaScript -> Python. Dipanggil oleh peta.html saat marker/peta diklik.
     def __init__(self, jendela):
         super().__init__()
         self.jendela = jendela
@@ -115,13 +112,12 @@ class JendelaUtama(QMainWindow):
         self.resize(1250, 780)
         self.setStyleSheet(GAYA)
 
-        # State: semua data yang berubah saat aplikasi dipakai
-        self.titik_awal = None             # id titik awal (None = belum dipilih)
-        self.daftar_tujuan = []            # id tujuan sesuai urutan klik
-        self.hasil_rute = None             # None = rute belum dihitung
-        self.urutan_belajar = []           # urutan hasil BFS/DFS
-        self.jumlah_belajar = 0            # berapa marker yang sudah menyala
-        self.jenis_belajar = ""            # "BFS" atau "DFS"
+        self.titik_awal = None             
+        self.daftar_tujuan = []           
+        self.hasil_rute = None            
+        self.urutan_belajar = []        
+        self.jumlah_belajar = 0            
+        self.jenis_belajar = ""             
         self.timer_belajar = QTimer(self)
         self.timer_belajar.timeout.connect(self.langkah_penelusuran)
 
@@ -129,7 +125,8 @@ class JendelaUtama(QMainWindow):
         self.siapkan_peta()
         self.perbarui_daftar()
 
-    # ---------- TAMPILAN ----------
+
+
     def buat_teks(self, teks, warna="#64748b"):
         label = QLabel(teks)
         label.setWordWrap(True)
@@ -220,7 +217,6 @@ class JendelaUtama(QMainWindow):
         self.setCentralWidget(pusat)
 
     def perbarui_daftar(self):
-        # Kosongkan daftar lama, lalu buat ulang dari state terbaru
         while self.kotak_daftar.count() > 0:
             self.kotak_daftar.takeAt(0).widget().setParent(None)
 
@@ -270,15 +266,13 @@ class JendelaUtama(QMainWindow):
         self.kirim_marker()
 
     def kirim_marker(self):
-        # Mulai dari semua marker biasa, lalu ditimpa berurutan: tujuan -> titik awal -> penelusuran.
-        # Yang ditulis terakhir menang, jadi ungu (belajar) tampil di atas yang lain.
         status = {}
         for lokasi in daftar_lokasi:
             status[lokasi["id"]] = {"kelas": "biasa", "teks": ""}
 
         for i, id_lokasi in enumerate(self.daftar_tujuan):
             nomor = i + 1
-            if self.hasil_rute:                    # setelah dihitung: pakai urutan kunjungan sebenarnya
+            if self.hasil_rute:                   
                 nomor = self.hasil_rute["urutan"].index(id_lokasi)
             status[id_lokasi] = {"kelas": "tujuan", "teks": str(nomor)}
 
@@ -299,7 +293,7 @@ class JendelaUtama(QMainWindow):
             self.label_pesan.setText("Itu titik awal. Hapus lewat tombol di daftar.")
             return
         elif id_lokasi in self.daftar_tujuan:
-            self.daftar_tujuan.remove(id_lokasi)          # klik lagi = batal
+            self.daftar_tujuan.remove(id_lokasi)          
         else:
             self.daftar_tujuan.append(id_lokasi)          # klik berikutnya = tambah tujuan
         self.saat_pilihan_berubah()
@@ -313,7 +307,6 @@ class JendelaUtama(QMainWindow):
         self.saat_pilihan_berubah()
 
     def saat_pilihan_berubah(self):
-        # Hasil rute lama tidak berlaku lagi karena pilihan titik berubah, jadi dibersihkan
         self.hasil_rute = None
         self.kartu_hasil.hide()
         self.kirim_js("hapusRute")
@@ -399,10 +392,9 @@ class JendelaUtama(QMainWindow):
             self.urutan_belajar = bfs(graph, self.titik_awal)
         else:
             self.urutan_belajar = dfs(graph, self.titik_awal)
-        self.timer_belajar.start(500)                     # satu marker menyala tiap 0,5 detik
+        self.timer_belajar.start(1500)                     # satu marker menyala tiap 1,5 detik
 
     def langkah_penelusuran(self):
-        # Dipanggil timer berulang kali; tiap panggilan menyalakan satu marker lagi
         if self.jumlah_belajar >= len(self.urutan_belajar):
             self.timer_belajar.stop()
             return
